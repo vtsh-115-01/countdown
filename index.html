@@ -117,9 +117,75 @@
     <script src="events.js"></script>
     <script>
         let currentFilter = '全部';
+        const isDark = () => document.documentElement.classList.contains('dark');
+
+        const TAG_PALETTE = {
+            '考試': {
+                hex: '#f43f5e',
+                hexEnd: '#ec4899',
+                lightBg: 'rgba(255, 241, 242, 0.92)',
+                darkBg: 'rgba(76, 5, 25, 0.42)',
+                tagStyle: 'bg-rose-100/85 text-rose-700 border-rose-200/90 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/60',
+                textStyle: 'text-rose-600 dark:text-rose-400',
+                accentBar: 'from-rose-500 to-pink-500',
+                borderHover: 'hover:border-rose-300 dark:hover:border-rose-700/80 hover:shadow-lg hover:shadow-rose-500/10',
+                icon: 'fa-solid fa-pen-to-square'
+            },
+            '活動': {
+                hex: '#0ea5e9',
+                hexEnd: '#6366f1',
+                lightBg: 'rgba(240, 249, 255, 0.92)',
+                darkBg: 'rgba(12, 74, 110, 0.42)',
+                tagStyle: 'bg-sky-100/85 text-sky-700 border-sky-200/90 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/60',
+                textStyle: 'text-sky-600 dark:text-sky-400',
+                accentBar: 'from-sky-500 to-indigo-500',
+                borderHover: 'hover:border-sky-300 dark:hover:border-sky-700/80 hover:shadow-lg hover:shadow-sky-500/10',
+                icon: 'fa-solid fa-calendar-day'
+            },
+            '班級專屬': {
+                hex: '#6366f1',
+                hexEnd: '#a855f7',
+                lightBg: 'rgba(238, 242, 255, 0.92)',
+                darkBg: 'rgba(49, 46, 129, 0.42)',
+                tagStyle: 'bg-indigo-100/85 text-indigo-700 border-indigo-200/90 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/60',
+                textStyle: 'text-indigo-600 dark:text-indigo-400',
+                accentBar: 'from-indigo-500 to-purple-500',
+                borderHover: 'hover:border-indigo-300 dark:hover:border-indigo-700/80 hover:shadow-lg hover:shadow-indigo-500/10',
+                icon: 'fa-solid fa-users'
+            },
+            '假日': {
+                hex: '#10b981',
+                hexEnd: '#14b8a6',
+                lightBg: 'rgba(236, 253, 245, 0.92)',
+                darkBg: 'rgba(6, 78, 59, 0.42)',
+                tagStyle: 'bg-emerald-100/85 text-emerald-700 border-emerald-200/90 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60',
+                textStyle: 'text-emerald-600 dark:text-emerald-400',
+                accentBar: 'from-emerald-500 to-teal-500',
+                borderHover: 'hover:border-emerald-300 dark:hover:border-emerald-700/80 hover:shadow-lg hover:shadow-emerald-500/10',
+                icon: 'fa-solid fa-umbrella-beach'
+            },
+            '其他': {
+                hex: '#64748b',
+                hexEnd: '#94a3b8',
+                lightBg: 'rgba(248, 250, 252, 0.95)',
+                darkBg: 'rgba(30, 41, 59, 0.55)',
+                tagStyle: 'bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700/70',
+                textStyle: 'text-slate-700 dark:text-slate-300',
+                accentBar: 'from-slate-400 to-slate-500',
+                borderHover: 'hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:shadow-black/30',
+                icon: 'fa-solid fa-ellipsis'
+            }
+        };
+
+        function getItemTags(item) {
+            if (Array.isArray(item.tags) && item.tags.length > 0) return item.tags;
+            if (item.tag) return [item.tag];
+            return ['其他'];
+        }
 
         function toggleDarkMode() {
             document.documentElement.classList.toggle('dark');
+            render();
         }
 
         function getDays(dateStr) {
@@ -161,9 +227,13 @@
                 const days = getDays(item.date);
                 if (!item.date || days >= 0) {
                     counts['全部']++;
-                    if (counts[item.tag] !== undefined) {
-                        counts[item.tag]++;
-                    }
+                    const itemTags = getItemTags(item);
+                    const uniqueTags = [...new Set(itemTags)];
+                    uniqueTags.forEach(t => {
+                        if (counts[t] !== undefined) {
+                            counts[t]++;
+                        }
+                    });
                 }
             });
 
@@ -173,14 +243,50 @@
             });
         }
 
+        function buildCardVisuals(itemTags) {
+            const dark = isDark();
+            const palettes = itemTags.map(t => TAG_PALETTE[t] || TAG_PALETTE['其他']);
+            const isMulti = palettes.length >= 2;
+
+            if (!isMulti) {
+                const p = palettes[0];
+                return {
+                    isMulti: false,
+                    cardStyle: '',
+                    cardBgClass: dark
+                        ? 'bg-slate-900/90 border-slate-800'
+                        : 'bg-white border-slate-200/90',
+                    overlayBg: `background: linear-gradient(135deg, ${dark ? p.darkBg : p.lightBg}, ${dark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.92)'});`,
+                    topBarStyle: `background: linear-gradient(90deg, ${p.hex}, ${p.hexEnd});`,
+                    numberClass: p.textStyle,
+                    numberStyle: '',
+                    borderHover: p.borderHover
+                };
+            }
+
+            const stops = palettes.map(p => p.hex);
+            const softStops = palettes.map(p => (dark ? p.darkBg : p.lightBg));
+            const baseSurface = dark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.85)';
+
+            return {
+                isMulti: true,
+                cardStyle: `border-color: ${stops[0]}66;`,
+                cardBgClass: dark ? 'bg-slate-900/90' : 'bg-white/90',
+                overlayBg: `background: linear-gradient(135deg, ${softStops.join(', ')}, ${baseSurface});`,
+                topBarStyle: `background: linear-gradient(90deg, ${stops.join(', ')});`,
+                numberClass: 'bg-clip-text text-transparent',
+                numberStyle: `background-image: linear-gradient(135deg, ${stops.join(', ')});`,
+                borderHover: 'hover:shadow-lg hover:shadow-indigo-500/15'
+            };
+        }
+
         function render() {
             const filteredList = items.filter(item => {
                 const days = getDays(item.date);
                 const isValidDate = !item.date || days >= 0;
-
                 if (!isValidDate) return false;
                 if (currentFilter === '全部') return true;
-                return item.tag === currentFilter;
+                return getItemTags(item).includes(currentFilter);
             }).sort((a, b) => {
                 if (!a.date && b.date) return 1;
                 if (a.date && !b.date) return -1;
@@ -204,53 +310,17 @@
             grid.innerHTML = filteredList.map(item => {
                 const days = getDays(item.date);
                 const isPending = !item.date;
+                const itemTags = getItemTags(item);
+                const vis = buildCardVisuals(itemTags);
 
-                let config = {
-                    cardBg: "bg-gradient-to-br from-white via-slate-50/70 to-slate-100/70 dark:from-slate-900 dark:via-slate-900/95 dark:to-slate-800/70 border-slate-200/90 dark:border-slate-800",
-                    tagStyle: "bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700/70",
-                    textStyle: "text-slate-700 dark:text-slate-300",
-                    accentBar: "from-slate-400 to-slate-500",
-                    borderHover: "hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:shadow-black/30",
-                    icon: "fa-solid fa-ellipsis"
-                };
-
-                if (item.tag === '考試') {
-                    config = {
-                        cardBg: "bg-gradient-to-br from-rose-50/85 via-white to-pink-50/60 dark:from-rose-950/35 dark:via-slate-900/95 dark:to-pink-950/25 border-rose-200/80 dark:border-rose-900/50",
-                        tagStyle: "bg-rose-100/80 text-rose-700 border-rose-200/90 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800/60",
-                        textStyle: "text-rose-600 dark:text-rose-400",
-                        accentBar: "from-rose-500 to-pink-500",
-                        borderHover: "hover:border-rose-300 dark:hover:border-rose-700/80 hover:shadow-lg hover:shadow-rose-500/10",
-                        icon: "fa-solid fa-pen-to-square"
-                    };
-                } else if (item.tag === '活動') {
-                    config = {
-                        cardBg: "bg-gradient-to-br from-sky-50/85 via-white to-indigo-50/55 dark:from-sky-950/35 dark:via-slate-900/95 dark:to-indigo-950/25 border-sky-200/80 dark:border-sky-900/50",
-                        tagStyle: "bg-sky-100/80 text-sky-700 border-sky-200/90 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/60",
-                        textStyle: "text-sky-600 dark:text-sky-400",
-                        accentBar: "from-sky-500 to-indigo-500",
-                        borderHover: "hover:border-sky-300 dark:hover:border-sky-700/80 hover:shadow-lg hover:shadow-sky-500/10",
-                        icon: "fa-solid fa-calendar-day"
-                    };
-                } else if (item.tag === '班級專屬') {
-                    config = {
-                        cardBg: "bg-gradient-to-br from-indigo-50/85 via-white to-purple-50/60 dark:from-indigo-950/35 dark:via-slate-900/95 dark:to-purple-950/25 border-indigo-200/80 dark:border-indigo-900/50",
-                        tagStyle: "bg-indigo-100/80 text-indigo-700 border-indigo-200/90 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/60",
-                        textStyle: "text-indigo-600 dark:text-indigo-400",
-                        accentBar: "from-indigo-500 to-purple-500",
-                        borderHover: "hover:border-indigo-300 dark:hover:border-indigo-700/80 hover:shadow-lg hover:shadow-indigo-500/10",
-                        icon: "fa-solid fa-users"
-                    };
-                } else if (item.tag === '假日') {
-                    config = {
-                        cardBg: "bg-gradient-to-br from-emerald-50/85 via-white to-teal-50/60 dark:from-emerald-950/35 dark:via-slate-900/95 dark:to-teal-950/25 border-emerald-200/80 dark:border-emerald-900/50",
-                        tagStyle: "bg-emerald-100/80 text-emerald-700 border-emerald-200/90 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60",
-                        textStyle: "text-emerald-600 dark:text-emerald-400",
-                        accentBar: "from-emerald-500 to-teal-500",
-                        borderHover: "hover:border-emerald-300 dark:hover:border-emerald-700/80 hover:shadow-lg hover:shadow-emerald-500/10",
-                        icon: "fa-solid fa-umbrella-beach"
-                    };
-                }
+                const tagBadgesHTML = itemTags.map(tag => {
+                    const p = TAG_PALETTE[tag] || TAG_PALETTE['其他'];
+                    return `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border ${p.tagStyle}">
+                            <i class="${p.icon}"></i> ${tag}
+                        </span>
+                    `;
+                }).join('');
 
                 let daysHTML = '';
                 if (isPending) {
@@ -271,30 +341,34 @@
                     daysHTML = `
                         <div class="flex items-baseline justify-center gap-1.5 py-1">
                             <span class="text-xs font-bold text-slate-400 dark:text-slate-500 tracking-wider">剩餘</span>
-                            <span class="text-4xl font-black tracking-tight font-mono ${config.textStyle} px-0.5">${days}</span>
+                            <span class="text-4xl font-black tracking-tight font-mono ${vis.numberClass} px-0.5" style="${vis.numberStyle}">${days}</span>
                             <span class="text-sm font-bold text-slate-500 dark:text-slate-400">天</span>
                         </div>`;
                 }
 
                 return `
-                    <div class="fade-in card-hover relative overflow-hidden ${config.cardBg} rounded-2xl p-5 border shadow-xs flex flex-col justify-between ${config.borderHover}">
-                        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${config.accentBar} opacity-85"></div>
-                        <div>
-                            <div class="flex justify-between items-center gap-2 mb-3 pt-0.5">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${config.tagStyle}">
-                                    <i class="${config.icon}"></i> ${item.tag}
-                                </span>
-                                ${!isPending && days === 0 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">今天</span>` : ''}
-                                ${!isPending && days > 0 && days <= 7 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800">即將到來</span>` : ''}
+                    <div class="fade-in card-hover relative overflow-hidden ${vis.cardBgClass} rounded-2xl p-5 border shadow-xs flex flex-col justify-between ${vis.borderHover}" style="${vis.cardStyle}">
+                        <div class="pointer-events-none absolute inset-0" style="${vis.overlayBg}"></div>
+                        <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 opacity-90" style="${vis.topBarStyle}"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-start gap-2 mb-3 pt-0.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${tagBadgesHTML}
+                                </div>
+                                <div class="shrink-0 flex items-center gap-1">
+                                    ${vis.isMulti ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">多標籤</span>` : ''}
+                                    ${!isPending && days === 0 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">今天</span>` : ''}
+                                    ${!isPending && days > 0 && days <= 7 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800">即將到來</span>` : ''}
+                                </div>
                             </div>
                             <div class="my-3 text-center">
                                 <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2 leading-snug">${item.title}</h2>
                                 ${daysHTML}
                             </div>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 text-xs text-slate-400 flex justify-between items-center">
+                        <div class="relative z-10 mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 text-xs text-slate-400 flex justify-between items-center">
                             <span class="flex items-center gap-1.5 font-medium"><i class="fa-regular fa-calendar text-[11px]"></i> 目標日期</span>
-                            <span class="font-semibold font-mono text-slate-600 dark:text-slate-300 bg-white/75 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-lg border border-slate-200/70 dark:border-slate-700/60">${item.date || '未排定'}</span>
+                            <span class="font-semibold font-mono text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-lg border border-slate-200/70 dark:border-slate-700/60">${item.date || '未排定'}</span>
                         </div>
                     </div>
                 `;
