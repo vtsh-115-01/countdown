@@ -9,5 +9,6 @@ const items = [
     { title: "寒假學藝活動開始", date: "2027-01-21", tag: "其他" },
     { title: "高中新韻獎", date: "2027-01-25", tag: "活動" },
     { title: "115-2開學日", date: "2027-02-11", tag: "其他" },
+    { title: "園遊會", date: "", tag: "活動" },
     { title: "學測", date: "2029-01-20", tag: "考試" }
 ];
