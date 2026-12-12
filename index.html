@@ -251,7 +251,6 @@
             if (!isMulti) {
                 const p = palettes[0];
                 return {
-                    isMulti: false,
                     cardStyle: '',
                     cardBgClass: dark
                         ? 'bg-slate-900/90 border-slate-800'
@@ -269,7 +268,6 @@
             const baseSurface = dark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.85)';
 
             return {
-                isMulti: true,
                 cardStyle: `border-color: ${stops[0]}66;`,
                 cardBgClass: dark ? 'bg-slate-900/90' : 'bg-white/90',
                 overlayBg: `background: linear-gradient(135deg, ${softStops.join(', ')}, ${baseSurface});`,
@@ -356,7 +354,6 @@
                                     ${tagBadgesHTML}
                                 </div>
                                 <div class="shrink-0 flex items-center gap-1">
-                                    ${vis.isMulti ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">多標籤</span>` : ''}
                                     ${!isPending && days === 0 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">今天</span>` : ''}
                                     ${!isPending && days > 0 && days <= 7 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800">即將到來</span>` : ''}
                                 </div>
